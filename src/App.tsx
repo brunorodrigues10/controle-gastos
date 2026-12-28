@@ -6,12 +6,18 @@ import { getExpenses } from './services/api';
 function App() {
 
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     getExpenses()
       .then(setExpenses)
-      .catch((error) => console.error(error))
+      .catch(() => setError("Não foi possivel carregar os gastos."))
+      .finally(() => setLoading(false));
   }, []);
+
+  if (loading) return <p>Carregando...</p>;
+  if (error) return <p>{error}</p>
 
   return <>
     <h1>Controle de Gastos</h1>
