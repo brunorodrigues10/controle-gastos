@@ -26,3 +26,10 @@ export async function createExpense(data: ExpenseInput): Promise<Expense> {
     return response.json();
 
 }
+
+export async function deleteExpense(id: string): Promise<void> {
+    const response = await fetch(`${URL}/${id}`, { method: "DELETE" });
+
+    if (!response.ok) throw new Error(`Erro ${response.status}`);
+}
+

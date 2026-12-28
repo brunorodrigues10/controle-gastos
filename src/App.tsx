@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 import type { Expense } from './types/expense'
-import { getExpenses } from './services/api';
+import { deleteExpense, getExpenses } from './services/api';
 import ExpenseForm from './components/ExpenseForm';
 
 function App() {
@@ -17,6 +17,17 @@ function App() {
       .finally(() => setLoading(false));
   }, []);
 
+  async function handleDelete(id: string) {
+    if (!window.confirm("Deseja excluir este gasto?")) return;
+
+    try {
+      await deleteExpense(id);
+      setExpenses((current) => current.filter((expense) => expense.id !== id));
+    } catch {
+      window.alert("Não foi possível excluir o gasto.")
+    }
+  }
+
   if (loading) return <p>Carregando...</p>;
   if (error) return <p>{error}</p>
 
@@ -29,6 +40,7 @@ function App() {
       {expenses.map((expense) => (
         <li key={expense.id}>
           {expense.description}: R$ {Number(expense.amount).toFixed(2)}
+          <button onClick={() => handleDelete(expense.id)}>Excluir</button>
         </li>
       ))}
     </ul>
