@@ -3,6 +3,8 @@ import type { SubmitEvent } from "react";
 import { createExpense, updateExpense } from "../services/api";
 import type { Category, Expense } from "../types/expense";
 
+import styles from "./ExpenseForm.module.css"
+
 type Props = {
     editing: Expense | null;
     onSaved: (expense: Expense) => void;
@@ -39,8 +41,8 @@ function ExpenseForm({ editing, onSaved, onCancel }: Props) {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
-            <input placeholder="Descrição" value={description}
+        <form className={styles.form} onSubmit={handleSubmit}>
+            <input className={styles.description} placeholder="Descrição" value={description}
                 onChange={(e) => setDescription(e.target.value)} required />
 
             <input type="number" placeholder="Valor" min={0.01} step={0.01} value={amount}
@@ -51,12 +53,13 @@ function ExpenseForm({ editing, onSaved, onCancel }: Props) {
                 <option>Alimentação</option>
                 <option>Transporte</option>
                 <option>Lazer</option>
+                <option>Contas</option>
                 <option>Outros</option>
             </select>
 
             <input type="date" value={date}
                 onChange={(e) => setDate(e.target.value)} required />
-            <button disabled={saving}>
+            <button className={styles.addButton} disabled={saving}>
                 {saving ? "Salvando..." : editing ? "Salvar" : "Adicionar"}</button>
             {editing && <button type="button" onClick={onCancel}>Cancelar</button>}
         </form>

@@ -4,6 +4,8 @@ import type { Expense } from './types/expense'
 import { deleteExpense, getExpenses } from './services/api';
 import ExpenseForm from './components/ExpenseForm';
 
+import styles from "./components/App.module.css"
+
 function App() {
 
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -44,7 +46,40 @@ function App() {
   if (error) return <p>{error}</p>
 
   return <>
-    <h1>Controle de Gastos</h1>
+    <h1 className={styles.title}>Controle de Gastos</h1>
+
+    <ul className={styles.list}>
+      {expenses.map((expense) => (
+        <li className={styles.list_component} key={expense.id}>
+          <div className={styles.info}>
+            <strong>{expense.description}</strong>
+            <small className={styles.details}>
+              {expense.category} • {expense.date.split("-").reverse().join("/")}
+            </small>
+          </div>
+
+          <span className={styles.amount}>
+            {Number(expense.amount).toLocaleString("pt-BR", {
+              style: "currency",
+              currency: "BRL",
+            })}
+          </span>
+          <button className={styles.iconButton}
+            onClick={() => setEditing(expense)}
+            aria-label={`Editar ${expense.description}`}
+            title='Editar'
+          >✏️</button>
+
+          <button
+            className={styles.iconButton}
+            onClick={() => handleDelete(expense.id)}
+            aria-label={`Excluir ${expense.description}`}
+            title='Excluir'
+          >❌</button>
+
+        </li>
+      ))}
+    </ul>
 
     <ExpenseForm
       key={editing?.id ?? "new"}
@@ -52,17 +87,6 @@ function App() {
       onSaved={handleSaved}
       onCancel={() => setEditing(null)}
     />
-
-    <ul>
-      {expenses.map((expense) => (
-        <li key={expense.id}>
-          {expense.description}: R$ {Number(expense.amount).toFixed(2)}
-          <button onClick={() => setEditing(expense)}>Editar</button>
-          <button onClick={() => handleDelete(expense.id)}>Excluir</button>
-        </li>
-      ))}
-    </ul>
-
 
   </>
 }

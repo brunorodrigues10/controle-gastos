@@ -1,0 +1,23 @@
+.form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    max-width: 500px;
+    margin: 1.5rem auto;
+}
+
+.addButton {
+    background: var(--primaria);
+    color: white;
+    cursor: pointer;
+}
+
+.description {
+    grid-column: 1 / -1;
+    /* ocupa a linha toda */
+    padding-block: 0.8rem;
+}
+
+.form .addButton {
+    grid-column: 1 / -1;
+}
