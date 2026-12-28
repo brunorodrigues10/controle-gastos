@@ -1,15 +1,19 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { createExpense } from "../services/api";
+import { createExpense, updateExpense } from "../services/api";
 import type { Category, Expense } from "../types/expense";
 
-type Props = { onCreated: (expense: Expense) => void };
+type Props = {
+    editing: Expense | null;
+    onSaved: (expense: Expense) => void;
+    onCancel: () => void;
+};
 
-function ExpenseForm({ onCreated }: Props) {
-    const [description, setDescription] = useState("");
-    const [amount, setAmount] = useState("");
-    const [category, setCategory] = useState<Category>("Alimentação");
-    const [date, setDate] = useState("");
+function ExpenseForm({ editing, onSaved, onCancel }: Props) {
+    const [description, setDescription] = useState(editing?.description ?? "");
+    const [amount, setAmount] = useState(editing ? String(editing.amount) : "");
+    const [category, setCategory] = useState<Category>(editing?.category ?? "Alimentação");
+    const [date, setDate] = useState(editing?.date ?? "");
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
 
@@ -19,13 +23,11 @@ function ExpenseForm({ onCreated }: Props) {
         setError("");
 
         try {
-            const created = await createExpense({
-                description,
-                amount: Number(amount),
-                category,
-                date,
-            });
-            onCreated(created);
+            const data = { description, amount: Number(amount), category, date };
+            const saved = editing
+                ? await updateExpense(editing.id, data)
+                : await createExpense(data);
+            onSaved(saved);
             setDescription("");
             setAmount("");
             setDate("");
@@ -54,8 +56,9 @@ function ExpenseForm({ onCreated }: Props) {
 
             <input type="date" value={date}
                 onChange={(e) => setDate(e.target.value)} required />
-            <button disabled={saving}>{saving ? "Salvando..." : "Adicionar"}</button>
-            {error && <p>{error}</p>}
+            <button disabled={saving}>
+                {saving ? "Salvando..." : editing ? "Salvar" : "Adicionar"}</button>
+            {editing && <button type="button" onClick={onCancel}>Cancelar</button>}
         </form>
     )
 }

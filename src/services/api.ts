@@ -33,3 +33,14 @@ export async function deleteExpense(id: string): Promise<void> {
     if (!response.ok) throw new Error(`Erro ${response.status}`);
 }
 
+export async function updateExpense(id: string, data: ExpenseInput): Promise<Expense> {
+    const response = await fetch(`${URL}/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+
+    if (!response.ok) throw new Error(`Erro ${response.status}`);
+
+    return response.json();
+}

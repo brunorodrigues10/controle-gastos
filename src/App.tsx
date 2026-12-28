@@ -9,6 +9,7 @@ function App() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [editing, setEditing] = useState<Expense | null>(null);
 
   useEffect(() => {
     getExpenses()
@@ -22,10 +23,21 @@ function App() {
 
     try {
       await deleteExpense(id);
+
+      if (editing?.id === id) setEditing(null);
+
       setExpenses((current) => current.filter((expense) => expense.id !== id));
     } catch {
       window.alert("Não foi possível excluir o gasto.")
     }
+  }
+
+  function handleSaved(saved: Expense) {
+    setExpenses((current) =>
+      editing ? current.map((e) => (e.id === saved.id ? saved : e))
+        : [...current, saved]
+    );
+    setEditing(null);
   }
 
   if (loading) return <p>Carregando...</p>;
@@ -34,12 +46,18 @@ function App() {
   return <>
     <h1>Controle de Gastos</h1>
 
-    <ExpenseForm onCreated={(created) => setExpenses((current) => [...current, created])} />
+    <ExpenseForm
+      key={editing?.id ?? "new"}
+      editing={editing}
+      onSaved={handleSaved}
+      onCancel={() => setEditing(null)}
+    />
 
     <ul>
       {expenses.map((expense) => (
         <li key={expense.id}>
           {expense.description}: R$ {Number(expense.amount).toFixed(2)}
+          <button onClick={() => setEditing(expense)}>Editar</button>
           <button onClick={() => handleDelete(expense.id)}>Excluir</button>
         </li>
       ))}
