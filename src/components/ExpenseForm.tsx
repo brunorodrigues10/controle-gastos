@@ -61,7 +61,7 @@ function ExpenseForm({ editing, onSaved, onCancel }: Props) {
                 onChange={(e) => setDate(e.target.value)} required />
             <button className={styles.addButton} disabled={saving}>
                 {saving ? "Salvando..." : editing ? "Salvar" : "Adicionar"}</button>
-            {editing && <button type="button" onClick={onCancel}>Cancelar</button>}
+            {error && <button type="button" onClick={onCancel}>Cancelar</button>}
         </form>
     )
 }
