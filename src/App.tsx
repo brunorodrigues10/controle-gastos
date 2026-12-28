@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import type { Expense } from './types/expense'
 import { getExpenses } from './services/api';
+import ExpenseForm from './components/ExpenseForm';
 
 function App() {
 
@@ -22,6 +23,8 @@ function App() {
   return <>
     <h1>Controle de Gastos</h1>
 
+    <ExpenseForm onCreated={(created) => setExpenses((current) => [...current, created])} />
+
     <ul>
       {expenses.map((expense) => (
         <li key={expense.id}>
@@ -29,6 +32,8 @@ function App() {
         </li>
       ))}
     </ul>
+
+
   </>
 }
 

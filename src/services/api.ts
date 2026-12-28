@@ -1,4 +1,4 @@
-import type { Expense } from "../types/expense";
+import type { Expense, ExpenseInput } from "../types/expense";
 
 const URL = `${import.meta.env.VITE_API_URL}/expenses`;
 
@@ -10,4 +10,19 @@ export async function getExpenses(): Promise<Expense[]> {
     }
 
     return response.json();
+}
+
+export async function createExpense(data: ExpenseInput): Promise<Expense> {
+
+    const response = await fetch(URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+
+    });
+
+    if (!response.ok) throw new Error(`Erro ${response.status}`);
+
+    return response.json();
+
 }
